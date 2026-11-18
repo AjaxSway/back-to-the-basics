@@ -148,13 +148,8 @@ function useVoiceSystem(entered: boolean) {
               scrollTimerRef.current = requestAnimationFrame(tick);
               return;
             }
-            // Memorial: ease into a slower, more deliberate pace once Betty's tribute begins.
-            // Her portion carries more written content than Valerie's but the same narration
-            // pace, which read as rushing through her. 42.5s lands in the natural pause between
-            // the two stories in memorial.mp3 — re-check this offset if that file is re-recorded.
-            if (sectionId === "memorial" && audio.currentTime > 42.5 && audio.playbackRate > 0.74) {
-              audio.playbackRate = 0.74;
-            }
+            // Memorial plays at one steady 0.84 pace for both Valerie and Betty. The old 0.74 switch at 42.5 s was
+            // compensating for the rushed ending in the March render; memorial.mp3 now carries Betty's own pace (T5, Nov 17).
             // Recalculate position each frame to handle layout shifts from image loading
             const rect = el.getBoundingClientRect();
             const anchorTop = window.scrollY + rect.top - 60;
