@@ -35,8 +35,7 @@ export async function POST(req: NextRequest) {
       });
 
       if (!formRes.ok) {
-        const errText = await formRes.text();
-        console.error("[Subscribe] Kit form subscribe failed:", formRes.status, errText, "KEY:", KIT_API_KEY?.slice(0,4), "FORM:", KIT_FORM_ID);
+        console.error("[Subscribe] Kit form subscribe failed:", formRes.status);
         // Fall through to FormSubmit fallback instead of failing
         return NextResponse.json({ ok: true, fallback: true, email: sanitizedEmail, name: sanitizedName });
       }
@@ -52,8 +51,8 @@ export async function POST(req: NextRequest) {
             api_key: KIT_API_KEY,
             email: sanitizedEmail,
           }),
-        }).catch((err) => {
-          console.error("[Subscribe] Kit tag failed (non-critical):", err);
+        }).catch(() => {
+          console.error("[Subscribe] Kit tag failed (non-critical)");
         });
       }
 
@@ -62,8 +61,8 @@ export async function POST(req: NextRequest) {
 
     // FALLBACK: No Kit configured — tell frontend to use direct FormSubmit
     return NextResponse.json({ ok: true, fallback: true, email: sanitizedEmail, name: sanitizedName });
-  } catch (err) {
-    console.error("[Subscribe] Unexpected error:", err);
+  } catch {
+    console.error("[Subscribe] Unexpected error");
     return NextResponse.json({ ok: true, fallback: true });
   }
 }
