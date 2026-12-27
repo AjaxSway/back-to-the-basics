@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { formsubmitAccepted } from "./form-confirmation.mjs";
 
 /* ═══════════════════════════════════════════════════════════
    VOICE SYSTEM
@@ -1058,11 +1059,11 @@ export default function Home() {
             {storySubmitted ? (
               <div className="form-success show">
                 <h3>Thank You for Sharing</h3>
-                <p>Your story matters. We will review it and feature it on the wall.</p>
+                <p>Your story matters. We have received your submission for review.</p>
               </div>
             ) : (
               <form
-                action="https://formsubmit.co/contact@backtothebasicsmovement.com"
+                action="https://formsubmit.co/ajax/contact@backtothebasicsmovement.com"
                 method="POST"
                 style={{ maxWidth: 600, margin: "0 auto" }}
                 onSubmit={async (e) => {
@@ -1073,7 +1074,7 @@ export default function Home() {
                   btn.disabled = true;
                   try {
                     const res = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
-                    if (res.ok) setStorySubmitted(true);
+                    if (await formsubmitAccepted(res)) setStorySubmitted(true);
                     else { btn.textContent = "ERROR — TRY AGAIN"; setTimeout(() => { btn.textContent = "Submit Your Story"; btn.disabled = false; }, 3000); }
                   } catch { btn.textContent = "ERROR — TRY AGAIN"; setTimeout(() => { btn.textContent = "Submit Your Story"; btn.disabled = false; }, 3000); }
                 }}
@@ -1154,7 +1155,7 @@ export default function Home() {
           {newsletterSubmitted ? (
             <div className="form-success show">
               <h3>You're In</h3>
-              <p>Watch your inbox — your foundation message is on its way.</p>
+              <p>Your signup was accepted. Check your inbox for the next step.</p>
             </div>
           ) : (
             <form
@@ -1175,7 +1176,7 @@ export default function Home() {
                     body: JSON.stringify({ email: emailInput.value, honeypot }),
                   });
                   const data = await res.json().catch(() => ({ ok: false }));
-                  if (data.ok && data.fallback) {
+                  if (res.ok && data.ok === true && data.fallback === true) {
                     // Kit not configured — send directly via FormSubmit (browser-side, proven working)
                     const fd = new FormData();
                     fd.append("email", emailInput.value);
@@ -1183,13 +1184,14 @@ export default function Home() {
                     fd.append("_autoresponse", "Welcome to the Back to the Basics Movement.\n\nThank you for joining. This movement exists for a simple reason: to return to the principles that build strong lives.\n\nIn a world filled with noise and distraction, Back to the Basics is a reminder that strength is built through a few timeless principles practiced daily.\n\nYou will receive updates, reflections, and practical insights designed to challenge your thinking and strengthen your foundation.\n\nStrength spreads when it is shared.\n\nGuarded. Grounded. Grateful.\nBack to the Basics Movement\nbacktothebasicsmovement.com");
                     fd.append("_template", "table");
                     fd.append("_captcha", "false");
-                    await fetch("https://formsubmit.co/ajax/contact@backtothebasicsmovement.com", {
+                    const fallbackRes = await fetch("https://formsubmit.co/ajax/contact@backtothebasicsmovement.com", {
                       method: "POST",
                       headers: { Accept: "application/json" },
                       body: fd,
                     });
+                    if (!(await formsubmitAccepted(fallbackRes))) throw new Error("Subscription not confirmed");
                     setNewsletterSubmitted(true);
-                  } else if (data.ok) {
+                  } else if (res.ok && data.ok === true && data.fallback !== true) {
                     setNewsletterSubmitted(true);
                   } else {
                     btn.textContent = data.error || "Something went wrong";
